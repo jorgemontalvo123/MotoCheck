@@ -41,6 +41,7 @@ class MotorcycleUpdate(BaseModel):
     model: str | None = None
     year: int | None = None
     license_plate: str | None = None
+    initial_km: int | None = None
 
     @field_validator("year")
     @classmethod
@@ -58,6 +59,13 @@ class MotorcycleUpdate(BaseModel):
             if not v.strip():
                 raise ValueError("La placa no puede estar vacía")
             return v.strip().upper()
+        return v
+
+    @field_validator("initial_km")
+    @classmethod
+    def validate_initial_km(cls, v: int | None) -> int | None:
+        if v is not None and v < 0:
+            raise ValueError("El kilometraje inicial no puede ser negativo")
         return v
 
 

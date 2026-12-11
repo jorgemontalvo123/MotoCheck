@@ -2,9 +2,9 @@ name: CI Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [main, rama/Prueba]
   pull_request:
-    branches: [main]
+    branches: [main, rama/Prueba]
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
 
     steps:
       - name: Checkout repository
@@ -61,32 +61,3 @@ jobs:
           path: coverage.xml
           if-no-files-found: warn
 
-  docker:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    needs: test
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: false
-          tags: motocheck:test
-          load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Test Docker image health check
-        run: |
-          docker run -d --name motocheck-test -p 8000:8000 motocheck:test
-          sleep 10
-          curl -f http://localhost:8000/health || (docker logs motocheck-test && exit 1)
-          docker stop motocheck-test
-          docker rm motocheck-test

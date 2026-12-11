@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./motocheck.db"
     log_level: str = "INFO"
     log_format: str = "json"
+    secret_key: str = "dev-secret-key-change-in-production"
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if maintenance else 'Registrar' }} mantenimiento - MotoCheck{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Editar' if maintenance else 'Registrar' }} mantenimiento</h2>
+    <p class="text-muted">Para la motocicleta: {{ motorcycle.brand }} {{ motorcycle.model }} ({{ motorcycle.license_plate }})</p>
+    <a href="{{ url_for('motorcycle_detail', motorcycle_id=motorcycle.id) }}" class="btn btn-outline">Cancelar</a>
+</div>
+
+{% if motorcycle.last_km is not none %}
+<div class="alert alert-info">
+    <strong>Último kilometraje registrado:</strong> {{ motorcycle.last_km }} km
+    <br><small>El nuevo mantenimiento debe tener kilometraje ≥ {{ motorcycle.last_km }} km (se permite igual si es otro servicio en el mismo momento).</small>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <strong>Kilometraje inicial de la motocicleta:</strong> {{ motorcycle.initial_km }} km
+    <br><small>Este es el primer mantenimiento; el kilometraje debe ser ≥ {{ motorcycle.initial_km }} km.</small>
+</div>
+{% endif %}
+
+<form method="POST" class="form" novalidate>
+    <div class="form-group">
+        <label for="service_type">Tipo de servicio *</label>
+        <select id="service_type" name="service_type" required>
+            <option value="">Seleccione...</option>
+            <option value="Cambio de aceite" {% if maintenance and maintenance.service_type == 'Cambio de aceite' %}selected{% endif %}>Cambio de aceite</option>
+            <option value="Revisión de frenos" {% if maintenance and maintenance.service_type == 'Revisión de frenos' %}selected{% endif %}>Revisión de frenos</option>
+            <option value="Cambio de llantas" {% if maintenance and maintenance.service_type == 'Cambio de llantas' %}selected{% endif %}>Cambio de llantas</option>
+            <option value="Ajuste de válvulas" {% if maintenance and maintenance.service_type == 'Ajuste de válvulas' %}selected{% endif %}>Ajuste de válvulas</option>
+            <option value="Revisión general" {% if maintenance and maintenance.service_type == 'Revisión general' %}selected{% endif %}>Revisión general</option>
+            <option value="Otro" {% if maintenance and maintenance.service_type == 'Otro' %}selected{% endif %}>Otro</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="date">Fecha *</label>
+        <input type="date" id="date" name="date" value="{{ maintenance.date.strftime('%Y-%m-%d') if maintenance else now().strftime('%Y-%m-%d') }}" required max="{{ now().strftime('%Y-%m-%d') }}">
+        <small class="form-hint">La fecha no puede ser futura.</small>
+    </div>
+
+    <div class="form-group">
+        <label for="km">Kilometraje *</label>
+        <input type="number" id="km" name="km" value="{{ maintenance.km if maintenance else '' }}" required min="{{ (motorcycle.last_km if motorcycle.last_km is not none else motorcycle.initial_km) }}" step="1">
+        <small class="form-hint">Debe ser ≥ {{ motorcycle.last_km if motorcycle.last_km is not none else motorcycle.initial_km }} km.</small>
+    </div>
+
+    <div class="form-group">
+        <label for="description">Descripción</label>
+        <textarea id="description" name="description" rows="3" maxlength="500">{{ maintenance.description if maintenance else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if maintenance else 'Registrar' }}</button>
+        <a href="{{ url_for('motorcycle_detail', motorcycle_id=motorcycle.id) }}" class="btn btn-outline">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

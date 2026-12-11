@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}MotoCheck - Inicio{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h2>Registro y seguimiento de mantenimientos en motocicletas</h2>
+    <p class="lead">Gestione el historial de mantenimientos de sus motocicletas con validación automática de reglas de negocio.</p>
+    <div class="hero-actions">
+        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-primary">Ver motocicletas</a>
+        <a href="{{ url_for('motorcycle_create') }}" class="btn btn-secondary">Registrar motocicleta</a>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <h3>Regla de kilometraje</h3>
+        <p>El kilometraje de un nuevo mantenimiento debe ser mayor o igual al último registrado para esa motocicleta. Se permite igual kilometraje si corresponde a otro servicio realizado en ese momento.</p>
+    </div>
+    <div class="feature">
+        <h3>Regla de fecha</h3>
+        <p>La fecha del mantenimiento no puede ser futura; debe ser menor o igual a la fecha actual.</p>
+    </div>
+    <div class="feature">
+        <h3>Validaciones claras</h3>
+        <p>Cada rechazo explica qué dato corregir y por qué, en español colombiano.</p>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <span class="stat-number" id="total-motorcycles">-</span>
+        <span class="stat-label">Motocicletas registradas</span>
+    </div>
+    <div class="stat">
+        <span class="stat-number" id="total-maintenances">-</span>
+        <span class="stat-label">Mantenimientos registrados</span>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function loadStats() {
+        try {
+            const [motosRes, maintRes] = await Promise.all([
+                fetch('{{ url_for("motorcycles_list") }}'),
+                fetch('/maintenances')
+            ]);
+            const motos = await motosRes.json();
+            const maintenances = await maintRes.json();
+            document.getElementById('total-motorcycles').textContent = motos.length;
+            document.getElementById('total-maintenances').textContent = maintenances.length;
+        } catch (e) {
+            console.error('Error cargando estadísticas:', e);
+        }
+    }
+    loadStats();
+</script>
+{% endblock %}

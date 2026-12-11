@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ motorcycle.brand }} {{ motorcycle.model }} - MotoCheck{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ motorcycle.brand }} {{ motorcycle.model }} ({{ motorcycle.year }})</h2>
+    <div class="header-actions">
+        <a href="{{ url_for('motorcycle_edit', motorcycle_id=motorcycle.id) }}" class="btn btn-outline">Editar motocicleta</a>
+        <a href="{{ url_for('maintenance_create', motorcycle_id=motorcycle.id) }}" class="btn btn-primary">Registrar mantenimiento</a>
+        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-outline">Volver</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <h3>Información general</h3>
+        <dl>
+            <dt>Placa</dt>
+            <dd>{{ motorcycle.license_plate }}</dd>
+            <dt>Marca</dt>
+            <dd>{{ motorcycle.brand }}</dd>
+            <dt>Modelo</dt>
+            <dd>{{ motorcycle.model }}</dd>
+            <dt>Año</dt>
+            <dd>{{ motorcycle.year }}</dd>
+            <dt>Kilometraje inicial</dt>
+            <dd>{{ motorcycle.initial_km }} km</dd>
+            <dt>Último kilometraje registrado</dt>
+            <dd>{{ motorcycle.last_km if motorcycle.last_km is not none else 'Sin mantenimientos' }} km</dd>
+        </dl>
+    </div>
+
+    <div class="detail-card">
+        <h3>Historial de mantenimientos</h3>
+        {% if maintenances %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Kilometraje</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for maint in maintenances %}
+                <tr>
+                    <td>{{ maint.date.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ maint.service_type }}</td>
+                    <td>{{ maint.km }} km</td>
+                    <td>{{ maint.description or '—' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('maintenance_edit', maintenance_id=maint.id) }}" class="btn btn-sm btn-outline">Editar</a>
+                        <form method="POST" action="{{ url_for('maintenance_delete', maintenance_id=maint.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar este mantenimiento?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No hay mantenimientos registrados para esta motocicleta.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -37,6 +37,12 @@ def event_loop():
     loop.close()
 
 
+@pytest_asyncio.fixture(scope="session", autouse=True)
+async def dispose_test_engine():
+    yield
+    await test_engine.dispose()
+
+
 @pytest_asyncio.fixture(scope="function")
 async def db_session() -> AsyncGenerator[AsyncSession, None]:
     async with test_engine.begin() as conn:
