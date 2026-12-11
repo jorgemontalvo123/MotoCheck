@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-header">
     <h2>Motocicletas registradas</h2>
-    <a href="{{ url_for('web.motorcycle_create') }}" class="btn btn-primary">Registrar nueva</a>
+    <a href="{{ url_for('motorcycle_create') }}" class="btn btn-primary">Registrar nueva</a>
 </div>
 
 {% if motorcycles %}
@@ -31,9 +31,9 @@
             <td>{{ moto.initial_km }}</td>
             <td>{{ moto.last_km if moto.last_km is not none else '—' }}</td>
             <td class="actions">
-                <a href="{{ url_for('web.motorcycle_detail', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Ver detalle</a>
-                <a href="{{ url_for('web.motorcycle_edit', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Editar</a>
-                <form method="POST" action="{{ url_for('web.motorcycle_delete', motorcycle_id=moto.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar esta motocicleta y su historial?')">
+                <a href="{{ url_for('motorcycle_detail', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Ver detalle</a>
+                <a href="{{ url_for('motorcycle_edit', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Editar</a>
+                <form method="POST" action="{{ url_for('motorcycle_delete', motorcycle_id=moto.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar esta motocicleta y su historial?')">
                     <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
                 </form>
             </td>
@@ -44,7 +44,7 @@
 {% else %}
 <div class="empty-state">
     <p>No hay motocicletas registradas.</p>
-    <a href="{{ url_for('web.motorcycle_create') }}" class="btn btn-primary">Registrar la primera</a>
+    <a href="{{ url_for('motorcycle_create') }}" class="btn btn-primary">Registrar la primera</a>
 </div>
 {% endif %}
 {% endblock %}

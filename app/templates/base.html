@@ -11,8 +11,8 @@
         <div class="container">
             <h1 class="logo">MotoCheck</h1>
             <nav class="nav">
-                <a href="{{ url_for('web.index') }}" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Inicio</a>
-                <a href="{{ url_for('web.motorcycles_list') }}" class="nav-link {% if request.url.path.startswith('/motos') %}active{% endif %}">Motocicletas</a>
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Inicio</a>
+                <a href="{{ url_for('motorcycles_list') }}" class="nav-link {% if request.url.path.startswith('/motos') %}active{% endif %}">Motocicletas</a>
             </nav>
         </div>
     </header>

@@ -43,7 +43,7 @@ async def index(request: Request):
 @router.get("/motos", response_class=HTMLResponse, name="motorcycles_list")
 async def motorcycles_list(request: Request, db: Annotated[AsyncSession, Depends(get_db_session)]):
     service = MotorcycleService(db)
-    motorcycles = await service.list_all()
+    motorcycles = await service.get_all()
     return templates.TemplateResponse(
         "motorcycles/list.html",
         {"request": request, "motorcycles": motorcycles, "flash_messages": get_flash_messages(request)}

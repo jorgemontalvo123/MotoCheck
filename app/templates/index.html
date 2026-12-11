@@ -7,8 +7,8 @@
     <h2>Registro y seguimiento de mantenimientos en motocicletas</h2>
     <p class="lead">Gestione el historial de mantenimientos de sus motocicletas con validación automática de reglas de negocio.</p>
     <div class="hero-actions">
-        <a href="{{ url_for('web.motorcycles_list') }}" class="btn btn-primary">Ver motocicletas</a>
-        <a href="{{ url_for('web.motorcycle_create') }}" class="btn btn-secondary">Registrar motocicleta</a>
+        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-primary">Ver motocicletas</a>
+        <a href="{{ url_for('motorcycle_create') }}" class="btn btn-secondary">Registrar motocicleta</a>
     </div>
 </section>
 
@@ -44,8 +44,8 @@
     async function loadStats() {
         try {
             const [motosRes, maintRes] = await Promise.all([
-                fetch('{{ url_for("api.motorcycles_list") }}'),
-                fetch('{{ url_for("api.maintenances_list") }}')
+                fetch('{{ url_for("motorcycles_list") }}'),
+                fetch('/maintenances')
             ]);
             const motos = await motosRes.json();
             const maintenances = await maintRes.json();

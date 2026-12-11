@@ -6,9 +6,9 @@
 <div class="page-header">
     <h2>{{ motorcycle.brand }} {{ motorcycle.model }} ({{ motorcycle.year }})</h2>
     <div class="header-actions">
-        <a href="{{ url_for('web.motorcycle_edit', motorcycle_id=motorcycle.id) }}" class="btn btn-outline">Editar motocicleta</a>
-        <a href="{{ url_for('web.maintenance_create', motorcycle_id=motorcycle.id) }}" class="btn btn-primary">Registrar mantenimiento</a>
-        <a href="{{ url_for('web.motorcycles_list') }}" class="btn btn-outline">Volver</a>
+        <a href="{{ url_for('motorcycle_edit', motorcycle_id=motorcycle.id) }}" class="btn btn-outline">Editar motocicleta</a>
+        <a href="{{ url_for('maintenance_create', motorcycle_id=motorcycle.id) }}" class="btn btn-primary">Registrar mantenimiento</a>
+        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-outline">Volver</a>
     </div>
 </div>
 
@@ -52,8 +52,8 @@
                     <td>{{ maint.km }} km</td>
                     <td>{{ maint.description or '—' }}</td>
                     <td class="actions">
-                        <a href="{{ url_for('web.maintenance_edit', maintenance_id=maint.id) }}" class="btn btn-sm btn-outline">Editar</a>
-                        <form method="POST" action="{{ url_for('web.maintenance_delete', maintenance_id=maint.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar este mantenimiento?')">
+                        <a href="{{ url_for('maintenance_edit', maintenance_id=maint.id) }}" class="btn btn-sm btn-outline">Editar</a>
+                        <form method="POST" action="{{ url_for('maintenance_delete', maintenance_id=maint.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar este mantenimiento?')">
                             <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
                         </form>
                     </td>
