@@ -1,9 +1,12 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
+from app.config import settings
 from app.database import init_db, close_db
-from app.api import motorcycles, maintenances
+from app.api import motorcycles, maintenances, web
 from app.core.exceptions import MotoCheckError
 from app.core.logging import setup_logging, get_logger
 
@@ -28,6 +31,10 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.add_middleware(SessionMiddleware, secret_key=settings.secret_key)
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 
 @app.middleware("http")
@@ -68,3 +75,4 @@ async def health_check():
 
 app.include_router(motorcycles.router)
 app.include_router(maintenances.router)
+app.include_router(web.router)

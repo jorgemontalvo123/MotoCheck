@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Motocicletas - MotoCheck{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Motocicletas registradas</h2>
+    <a href="{{ url_for('web.motorcycle_create') }}" class="btn btn-primary">Registrar nueva</a>
+</div>
+
+{% if motorcycles %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Placa</th>
+            <th>Marca</th>
+            <th>Modelo</th>
+            <th>Año</th>
+            <th>Km inicial</th>
+            <th>Último km</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for moto in motorcycles %}
+        <tr>
+            <td>{{ moto.license_plate }}</td>
+            <td>{{ moto.brand }}</td>
+            <td>{{ moto.model }}</td>
+            <td>{{ moto.year }}</td>
+            <td>{{ moto.initial_km }}</td>
+            <td>{{ moto.last_km if moto.last_km is not none else '—' }}</td>
+            <td class="actions">
+                <a href="{{ url_for('web.motorcycle_detail', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Ver detalle</a>
+                <a href="{{ url_for('web.motorcycle_edit', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Editar</a>
+                <form method="POST" action="{{ url_for('web.motorcycle_delete', motorcycle_id=moto.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar esta motocicleta y su historial?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p>No hay motocicletas registradas.</p>
+    <a href="{{ url_for('web.motorcycle_create') }}" class="btn btn-primary">Registrar la primera</a>
+</div>
+{% endif %}
+{% endblock %}
