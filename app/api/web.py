@@ -18,7 +18,10 @@ templates = Jinja2Templates(directory="app/templates")
 
 
 def get_flash_messages(request: Request):
-    return request.session.get("flash_messages", [])
+    messages = request.session.get("flash_messages", [])
+    if messages:
+        request.session["flash_messages"] = []
+    return messages
 
 
 def set_flash_message(request: Request, message: str, category: str = "success"):
@@ -27,13 +30,8 @@ def set_flash_message(request: Request, message: str, category: str = "success")
     request.session["flash_messages"].append((category, message))
 
 
-def clear_flash_messages(request: Request):
-    request.session.pop("flash_messages", None)
-
-
 @router.get("/", response_class=HTMLResponse, name="index")
 async def index(request: Request):
-    clear_flash_messages(request)
     return templates.TemplateResponse(
         "index.html",
         {"request": request, "flash_messages": get_flash_messages(request), "now": datetime.now}
