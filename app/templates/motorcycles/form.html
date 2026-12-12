@@ -2,41 +2,91 @@
 
 {% block title %}{{ 'Editar' if motorcycle else 'Registrar' }} motocicleta - MotoCheck{% endblock %}
 
+{% block page_title %}{{ 'Editar' if motorcycle else 'Registrar' }} motocicleta{% endblock %}
+
 {% block content %}
 <div class="page-header">
-    <h2>{{ 'Editar' if motorcycle else 'Registrar' }} motocicleta</h2>
-    <a href="{{ url_for('motorcycles_list') }}" class="btn btn-outline">Cancelar</a>
+    <div class="page-header-content">
+        <h1 class="page-header-title">{{ 'Editar' if motorcycle else 'Registrar' }} motocicleta</h1>
+        <p class="page-header-subtitle">{{ 'Actualiza la información de la motocicleta' if motorcycle else 'Completa los datos para registrar una nueva motocicleta' }}</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
 </div>
 
 <form method="POST" class="form" novalidate>
-    <div class="form-group">
-        <label for="brand">Marca *</label>
-        <input type="text" id="brand" name="brand" value="{{ motorcycle.brand if motorcycle else '' }}" required maxlength="50">
-    </div>
+    <section class="form-section">
+        <h3 class="form-section-title">
+            <svg class="form-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2"></circle>
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+                <path d="M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41"></path>
+            </svg>
+            Información básica
+        </h3>
 
-    <div class="form-group">
-        <label for="model">Modelo *</label>
-        <input type="text" id="model" name="model" value="{{ motorcycle.model if motorcycle else '' }}" required maxlength="50">
-    </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="brand">Marca <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="brand" name="brand" value="{{ motorcycle.brand if motorcycle else '' }}" required maxlength="50" placeholder="Ej: Honda, Yamaha, Suzuki" autocomplete="off">
+            </div>
 
-    <div class="form-group">
-        <label for="year">Año *</label>
-        <input type="number" id="year" name="year" value="{{ motorcycle.year if motorcycle else '' }}" required min="1900" max="{{ (now().year) + 1 }}">
-    </div>
+            <div class="form-group">
+                <label for="model">Modelo <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="model" name="model" value="{{ motorcycle.model if motorcycle else '' }}" required maxlength="50" placeholder="Ej: CB500F, MT-07, GSX-R" autocomplete="off">
+            </div>
+        </div>
 
-    <div class="form-group">
-        <label for="license_plate">Placa *</label>
-        <input type="text" id="license_plate" name="license_plate" value="{{ motorcycle.license_plate if motorcycle else '' }}" required maxlength="10" placeholder="ABC-123">
-    </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="year">Año <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" id="year" name="year" value="{{ motorcycle.year if motorcycle else '' }}" required min="1900" max="{{ (now().year) + 1 }}" placeholder="2024" autocomplete="off">
+            </div>
 
-    <div class="form-group">
-        <label for="initial_km">Kilometraje inicial *</label>
-        <input type="number" id="initial_km" name="initial_km" value="{{ motorcycle.initial_km if motorcycle else '0' }}" required min="0" step="1">
-    </div>
+            <div class="form-group">
+                <label for="license_plate">Placa <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="license_plate" name="license_plate" value="{{ motorcycle.license_plate if motorcycle else '' }}" required maxlength="10" placeholder="ABC-123" autocomplete="off" style="text-transform: uppercase;">
+            </div>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <h3 class="form-section-title">
+            <svg class="form-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2"></circle>
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+            </svg>
+            Kilometraje
+        </h3>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="initial_km">Kilometraje inicial <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" id="initial_km" name="initial_km" value="{{ motorcycle.initial_km if motorcycle else '0' }}" required min="0" step="1" placeholder="0" autocomplete="off">
+                <span class="form-hint">Kilometraje con el que se registra la motocicleta en el sistema</span>
+            </div>
+        </div>
+    </section>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if motorcycle else 'Registrar' }}</button>
-        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-outline">Cancelar</a>
+        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {% if motorcycle %}
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                {% else %}
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                {% endif %}
+            </svg>
+            {{ 'Actualizar' if motorcycle else 'Registrar' }}
+        </button>
     </div>
 </form>
 {% endblock %}
