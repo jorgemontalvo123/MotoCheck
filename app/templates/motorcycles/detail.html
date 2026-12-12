@@ -2,68 +2,179 @@
 
 {% block title %}{{ motorcycle.brand }} {{ motorcycle.model }} - MotoCheck{% endblock %}
 
+{% block page_title %}{{ motorcycle.brand }} {{ motorcycle.model }}{% endblock %}
+
 {% block content %}
-<div class="page-header">
-    <h2>{{ motorcycle.brand }} {{ motorcycle.model }} ({{ motorcycle.year }})</h2>
-    <div class="header-actions">
-        <a href="{{ url_for('motorcycle_edit', motorcycle_id=motorcycle.id) }}" class="btn btn-outline">Editar motocicleta</a>
-        <a href="{{ url_for('maintenance_create', motorcycle_id=motorcycle.id) }}" class="btn btn-primary">Registrar mantenimiento</a>
-        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-outline">Volver</a>
+<div class="moto-detail-header">
+    <div>
+        <h1 class="moto-detail-title">{{ motorcycle.brand }} {{ motorcycle.model }}</h1>
+        <div class="moto-detail-meta">
+            <span class="moto-detail-meta-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                    <path d="M8 21h8"></path>
+                    <path d="M12 17v4"></path>
+                </svg>
+                {{ motorcycle.year }}
+            </span>
+            <span class="moto-detail-meta-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                </svg>
+                {{ motorcycle.license_plate }}
+            </span>
+        </div>
+    </div>
+    <div class="page-header-actions">
+        <a href="{{ url_for('maintenance_create', motorcycle_id=motorcycle.id) }}" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            Nuevo mantenimiento
+        </a>
+        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-secondary">Volver</a>
     </div>
 </div>
 
-<div class="detail-grid">
-    <div class="detail-card">
-        <h3>Información general</h3>
-        <dl>
-            <dt>Placa</dt>
-            <dd>{{ motorcycle.license_plate }}</dd>
-            <dt>Marca</dt>
-            <dd>{{ motorcycle.brand }}</dd>
-            <dt>Modelo</dt>
-            <dd>{{ motorcycle.model }}</dd>
-            <dt>Año</dt>
-            <dd>{{ motorcycle.year }}</dd>
-            <dt>Kilometraje inicial</dt>
-            <dd>{{ motorcycle.initial_km }} km</dd>
-            <dt>Último kilometraje registrado</dt>
-            <dd>{{ motorcycle.last_km if motorcycle.last_km is not none else 'Sin mantenimientos' }} km</dd>
-        </dl>
-    </div>
+<div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <section class="dashboard-section">
+        <header class="dashboard-section-header">
+            <h2 class="dashboard-section-title">Información general</h2>
+        </header>
+        <div class="dashboard-section-body">
+            <dl style="display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 1.5rem; font-size: 0.875rem;">
+                <dt style="color: var(--navy-500); font-weight: 500;">Marca</dt>
+                <dd style="color: var(--navy-900); font-weight: 500;">{{ motorcycle.brand }}</dd>
 
-    <div class="detail-card">
-        <h3>Historial de mantenimientos</h3>
-        {% if maintenances %}
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th>Kilometraje</th>
-                    <th>Descripción</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
+                <dt style="color: var(--navy-500); font-weight: 500;">Modelo</dt>
+                <dd style="color: var(--navy-900); font-weight: 500;">{{ motorcycle.model }}</dd>
+
+                <dt style="color: var(--navy-500); font-weight: 500;">Año</dt>
+                <dd style="color: var(--navy-900); font-weight: 500;">{{ motorcycle.year }}</dd>
+
+                <dt style="color: var(--navy-500); font-weight: 500;">Placa</dt>
+                <dd style="color: var(--navy-900); font-weight: 500; font-family: 'JetBrains Mono', monospace;">{{ motorcycle.license_plate }}</dd>
+
+                <dt style="color: var(--navy-500); font-weight: 500;">Kilometraje inicial</dt>
+                <dd style="color: var(--navy-900); font-weight: 500;">{{ motorcycle.initial_km|format_number }} km</dd>
+
+                <dt style="color: var(--navy-500); font-weight: 500;">Último kilometraje</dt>
+                <dd style="color: var(--navy-900); font-weight: 500;">{{ motorcycle.last_km if motorcycle.last_km is not none else 'Sin mantenimientos' }} km</dd>
+            </dl>
+        </div>
+        <div class="card-footer" style="border-top: 1px solid var(--navy-200); margin: 0 -1px -1px -1px; border-radius: 0 0 var(--radius-lg) var(--radius-lg);">
+            <a href="{{ url_for('motorcycle_edit', motorcycle_id=motorcycle.id) }}" class="btn btn-secondary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Editar motocicleta
+            </a>
+        </div>
+    </section>
+
+    <section class="dashboard-section" style="grid-column: 1 / -1;">
+        <header class="dashboard-section-header">
+            <h2 class="dashboard-section-title">Historial de mantenimientos</h2>
+            <a href="{{ url_for('maintenance_create', motorcycle_id=motorcycle.id) }}" class="dashboard-section-link">Añadir mantenimiento</a>
+        </header>
+        <div class="dashboard-section-body">
+            {% if maintenances %}
+            <div class="maint-list">
                 {% for maint in maintenances %}
-                <tr>
-                    <td>{{ maint.date.strftime('%d/%m/%Y') }}</td>
-                    <td>{{ maint.service_type }}</td>
-                    <td>{{ maint.km }} km</td>
-                    <td>{{ maint.description or '—' }}</td>
-                    <td class="actions">
-                        <a href="{{ url_for('maintenance_edit', maintenance_id=maint.id) }}" class="btn btn-sm btn-outline">Editar</a>
+                <article class="maint-card">
+                    <div class="maint-card-main">
+                        <div class="maint-icon maint-icon-{{ maint.service_type.lower().replace(' ', '-').replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ú', 'u') }}" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                {% if maint.service_type == 'Cambio de aceite' %}
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                {% elif maint.service_type == 'Revisión de frenos' %}
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M12 6v6l4 2"></path>
+                                {% elif maint.service_type == 'Cambio de llantas' %}
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M12 6v6l4 2"></path>
+                                {% elif maint.service_type == 'Ajuste de válvulas' %}
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                {% elif maint.service_type == 'Revisión general' %}
+                                    <path d="M9 11l3 3L22 4"></path>
+                                    <path d="M21 12v7"></path>
+                                    <path d="M21 12h-7"></path>
+                                {% else %}
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M12 8v4M12 16h.01"></path>
+                                {% endif %}
+                            </svg>
+                        </div>
+                        <div class="maint-info">
+                            <div class="maint-type">{{ maint.service_type }}</div>
+                            <div class="maint-meta">
+                                <span class="maint-meta-item">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    </svg>
+                                    {{ maint.date.strftime('%d/%m/%Y') }}
+                                </span>
+                                <span class="maint-meta-item">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="2"></circle>
+                                        <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+                                    </svg>
+                                    {{ maint.km|format_number }} km
+                                </span>
+                            </div>
+                            {% if maint.description %}
+                            <p class="maint-description">{{ maint.description }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="maint-actions">
+                        <a href="{{ url_for('maintenance_edit', maintenance_id=maint.id) }}" class="btn btn-secondary btn-sm">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            Editar
+                        </a>
                         <form method="POST" action="{{ url_for('maintenance_delete', maintenance_id=maint.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar este mantenimiento?')">
-                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                                Eliminar
+                            </button>
                         </form>
-                    </td>
-                </tr>
+                    </div>
+                </article>
                 {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p class="empty-state">No hay mantenimientos registrados para esta motocicleta.</p>
-        {% endif %}
-    </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <h2 class="empty-state-title">Sin mantenimientos registrados</h2>
+                <p class="empty-state-text">Esta motocicleta aún no tiene historial de servicios. Registra el primer mantenimiento para iniciar el seguimiento.</p>
+                <a href="{{ url_for('maintenance_create', motorcycle_id=motorcycle.id) }}" class="btn btn-primary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Registrar mantenimiento
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
 </div>
 {% endblock %}

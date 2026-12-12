@@ -4,36 +4,128 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}MotoCheck - Registro y seguimiento de mantenimientos{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
 </head>
 <body>
-    <header class="header">
-        <div class="container">
-            <h1 class="logo">MotoCheck</h1>
-            <nav class="nav">
-                <a href="{{ url_for('index') }}" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Inicio</a>
-                <a href="{{ url_for('motorcycles_list') }}" class="nav-link {% if request.url.path.startswith('/motos') %}active{% endif %}">Motocicletas</a>
-            </nav>
-        </div>
-    </header>
-
-    <main class="main container">
-        {% if flash_messages %}
-            <div class="flash-messages">
-                {% for category, message in flash_messages %}
-                    <div class="flash flash-{{ category }}">{{ message }}</div>
-                {% endfor %}
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navegación principal">
+            <div class="sidebar-header">
+                <a href="{{ url_for('index') }}" class="sidebar-logo" aria-label="MotoCheck - Inicio">
+                    <div class="sidebar-logo-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span>MotoCheck</span>
+                </a>
             </div>
-        {% endif %}
+            <nav class="sidebar-nav scrollbar-thin">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="{{ url_for('index') }}" class="nav-item {% if request.url.path == '/' %}active{% endif %}" aria-current="{% if request.url.path == '/' %}page{% endif %}">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                        <span>Inicio</span>
+                    </a>
+                    <a href="{{ url_for('motorcycles_list') }}" class="nav-item {% if request.url.path.startswith('/motos') and not request.url.path.startswith('/mantenimientos') %}active{% endif %}" aria-current="{% if request.url.path.startswith('/motos') and not request.url.path.startswith('/mantenimientos') %}page{% endif %}">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="2"></circle>
+                            <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+                            <path d="M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"></path>
+                        </svg>
+                        <span>Motocicletas</span>
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Colapsar menú lateral" aria-expanded="false">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </aside>
 
-        {% block content %}{% endblock %}
-    </main>
+        <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
-    <footer class="footer">
-        <div class="container">
-            <p>MotoCheck</p>
-        </div>
-    </footer>
+        <main class="main-content" role="main">
+            <header class="header" role="banner">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <h1 class="page-title">{% block page_title %}MotoCheck{% endblock %}</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-user">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Propietario</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="main">
+                {% if flash_messages %}
+                    <div class="flash-messages" id="flashMessages" role="region" aria-live="polite" aria-label="Notificaciones">
+                        {% for category, message in flash_messages %}
+                            <div class="flash flash-{{ category }}" role="alert">
+                                <svg class="flash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    {% if category == 'success' %}
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                    {% elif category == 'error' %}
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                                    {% else %}
+                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    {% endif %}
+                                </svg>
+                                <div class="flash-content">
+                                    <div class="flash-title">
+                                        {% if category == 'success' %}Éxito
+                                        {% elif category == 'error' %}Error
+                                        {% elif category == 'warning' %}Advertencia
+                                        {% else %}Información{% endif %}
+                                    </div>
+                                    <div class="flash-message">{{ message }}</div>
+                                </div>
+                                <button class="flash-close" aria-label="Cerrar notificación">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+
+            <footer class="footer" role="contentinfo">
+                <p>MotoCheck</p>
+            </footer>
+        </main>
+    </div>
 
     <script src="{{ url_for('static', path='js/main.js') }}"></script>
     {% block scripts %}{% endblock %}
