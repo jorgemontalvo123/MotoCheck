@@ -2,59 +2,152 @@
 
 {% block title %}MotoCheck - Inicio{% endblock %}
 
+{% block page_title %}Inicio{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <h2>Registro y seguimiento de mantenimientos en motocicletas</h2>
-    <p class="lead">Gestione el historial de mantenimientos de sus motocicletas con validación automática de reglas de negocio.</p>
-    <div class="hero-actions">
-        <a href="{{ url_for('motorcycles_list') }}" class="btn btn-primary">Ver motocicletas</a>
-        <a href="{{ url_for('motorcycle_create') }}" class="btn btn-secondary">Registrar motocicleta</a>
+<section class="welcome-section" aria-labelledby="welcome-title">
+    <div class="welcome-content">
+        <p class="welcome-greeting">Bienvenido de vuelta</p>
+        <h1 id="welcome-title" class="welcome-title">Gestiona el mantenimiento de tus motocicletas</h1>
+        <p class="welcome-description">Registra, consulta y da seguimiento al historial de servicios de tus motos con validaciones automáticas de reglas de negocio.</p>
+        <div class="quick-actions" role="list" aria-label="Accesos rápidos">
+            <a href="{{ url_for('motorcycle_create') }}" class="quick-action" role="listitem">
+                <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                <span class="quick-action-label">Registrar moto</span>
+            </a>
+            <a href="{{ url_for('motorcycles_list') }}" class="quick-action" role="listitem">
+                <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                <span class="quick-action-label">Ver motocicletas</span>
+            </a>
+            <a href="{{ url_for('motorcycles_list') }}" class="quick-action" role="listitem">
+                <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span class="quick-action-label">Nuevo mantenimiento</span>
+            </a>
+        </div>
     </div>
 </section>
 
-<section class="features">
-    <div class="feature">
-        <h3>Regla de kilometraje</h3>
-        <p>El kilometraje de un nuevo mantenimiento debe ser mayor o igual al último registrado para esa motocicleta. Se permite igual kilometraje si corresponde a otro servicio realizado en ese momento.</p>
-    </div>
-    <div class="feature">
-        <h3>Regla de fecha</h3>
-        <p>La fecha del mantenimiento no puede ser futura; debe ser menor o igual a la fecha actual.</p>
-    </div>
-    <div class="feature">
-        <h3>Validaciones claras</h3>
-        <p>Cada rechazo explica qué dato corregir y por qué, en español colombiano.</p>
-    </div>
-</section>
-
-<section class="stats">
-    <div class="stat">
-        <span class="stat-number" id="total-motorcycles">-</span>
-        <span class="stat-label">Motocicletas registradas</span>
-    </div>
-    <div class="stat">
-        <span class="stat-number" id="total-maintenances">-</span>
-        <span class="stat-label">Mantenimientos registrados</span>
-    </div>
-</section>
+<div class="dashboard-grid">
+    <section class="dashboard-section" aria-labelledby="recent-activity-title">
+        <header class="dashboard-section-header">
+            <h2 id="recent-activity-title" class="dashboard-section-title">Actividad reciente</h2>
+            <a href="{{ url_for('motorcycles_list') }}" class="dashboard-section-link">Ver todas</a>
+        </header>
+        <div class="dashboard-section-body">
+            <div class="activity-list" id="recentActivity">
+                <div class="empty-state" style="padding: 2rem; border: none; background: transparent;">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <h3 class="empty-state-title">Sin actividad reciente</h3>
+                    <p class="empty-state-text">Registra tu primera motocicleta o añade un mantenimiento para ver actividad aquí.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    async function loadStats() {
+    async function loadRecentActivity() {
         try {
             const [motosRes, maintRes] = await Promise.all([
-                fetch('{{ url_for("motorcycles_list") }}'),
+                fetch('/motorcycles'),
                 fetch('/maintenances')
             ]);
             const motos = await motosRes.json();
             const maintenances = await maintRes.json();
-            document.getElementById('total-motorcycles').textContent = motos.length;
-            document.getElementById('total-maintenances').textContent = maintenances.length;
+
+            const activities = [];
+
+            motos.forEach(moto => {
+                activities.push({
+                    type: 'motorcycle',
+                    title: `Motocicleta registrada: ${moto.brand} ${moto.model}`,
+                    meta: `Placa: ${moto.license_plate}`,
+                    time: moto.created_at,
+                    icon: 'motorcycle'
+                });
+            });
+
+            maintenances.forEach(maint => {
+                activities.push({
+                    type: 'maintenance',
+                    title: `Mantenimiento: ${maint.service_type}`,
+                    meta: `${maint.km.toLocaleString()} km • ${new Date(maint.date).toLocaleDateString('es-CO')}`,
+                    time: maint.created_at,
+                    icon: 'maintenance'
+                });
+            });
+
+            activities.sort((a, b) => new Date(b.time) - new Date(a.time));
+            const recent = activities.slice(0, 5);
+
+            const container = document.getElementById('recentActivity');
+            if (recent.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 2rem; border: none; background: transparent;">
+                        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <h3 class="empty-state-title">Sin actividad reciente</h3>
+                        <p class="empty-state-text">Registra tu primera motocicleta o añade un mantenimiento para ver actividad aquí.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recent.map(activity => `
+                <article class="activity-item">
+                    <div class="activity-icon activity-icon-${activity.icon}" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            ${activity.icon === 'maintenance' ? `
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            ` : `
+                                <circle cx="12" cy="12" r="2"></circle>
+                                <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+                                <path d="M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41"></path>
+                            `}
+                        </svg>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-meta">
+                            <span class="activity-meta-item">${activity.meta}</span>
+                            <time class="activity-time" datetime="${new Date(activity.time).toISOString()}">${new Date(activity.time).toLocaleString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
+                        </div>
+                        ${activity.description ? `<div class="activity-meta" style="margin-top: 0.25rem;"><span>${activity.description}</span></div>` : ''}
+                    </div>
+                </article>
+            `).join('');
         } catch (e) {
-            console.error('Error cargando estadísticas:', e);
+            console.error('Error cargando actividad:', e);
         }
     }
-    loadStats();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadRecentActivity();
+    });
 </script>
 {% endblock %}

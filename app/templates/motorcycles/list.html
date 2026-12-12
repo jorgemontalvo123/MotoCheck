@@ -2,49 +2,90 @@
 
 {% block title %}Motocicletas - MotoCheck{% endblock %}
 
+{% block page_title %}Motocicletas{% endblock %}
+
 {% block content %}
 <div class="page-header">
-    <h2>Motocicletas registradas</h2>
-    <a href="{{ url_for('motorcycle_create') }}" class="btn btn-primary">Registrar nueva</a>
+    <div class="page-header-content">
+        <h1 class="page-header-title">Motocicletas</h1>
+        <p class="page-header-subtitle">Gestiona el registro y seguimiento de tus motocicletas</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{{ url_for('motorcycle_create') }}" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Registrar nueva
+        </a>
+    </div>
 </div>
 
 {% if motorcycles %}
-<table class="table">
-    <thead>
-        <tr>
-            <th>Placa</th>
-            <th>Marca</th>
-            <th>Modelo</th>
-            <th>Año</th>
-            <th>Km inicial</th>
-            <th>Último km</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for moto in motorcycles %}
-        <tr>
-            <td>{{ moto.license_plate }}</td>
-            <td>{{ moto.brand }}</td>
-            <td>{{ moto.model }}</td>
-            <td>{{ moto.year }}</td>
-            <td>{{ moto.initial_km }}</td>
-            <td>{{ moto.last_km if moto.last_km is not none else '—' }}</td>
-            <td class="actions">
-                <a href="{{ url_for('motorcycle_detail', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Ver detalle</a>
-                <a href="{{ url_for('motorcycle_edit', motorcycle_id=moto.id) }}" class="btn btn-sm btn-outline">Editar</a>
-                <form method="POST" action="{{ url_for('motorcycle_delete', motorcycle_id=moto.id) }}" class="delete-form" onsubmit="return confirm('¿Eliminar esta motocicleta y su historial?')">
-                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="dashboard-grid" style="grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));">
+    {% for moto in motorcycles %}
+    <article class="card moto-card">
+        <header class="moto-card-header">
+            <div class="moto-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+                    <path d="M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41"></path>
+                </svg>
+            </div>
+            <span class="moto-card-badge badge-active">Activa</span>
+        </header>
+        <div class="moto-card-body">
+            <div class="moto-card-name">
+                <span class="moto-card-brand-model">{{ moto.brand }} {{ moto.model }}</span>
+                <span class="moto-card-plate-year">{{ moto.license_plate }} • {{ moto.year }}</span>
+            </div>
+            <div class="moto-card-stats">
+                <div class="moto-card-stat">
+                    <span class="moto-card-stat-label">Km inicial</span>
+                    <span class="moto-card-stat-value">{{ moto.initial_km|format_number }} km</span>
+                </div>
+                <div class="moto-card-stat">
+                    <span class="moto-card-stat-label">Último km</span>
+                    <span class="moto-card-stat-value">{{ moto.last_km|format_number if moto.last_km is not none else '—' }}</span>
+                </div>
+            </div>
+        </div>
+        <footer class="moto-card-footer">
+            <a href="{{ url_for('motorcycle_detail', motorcycle_id=moto.id) }}" class="btn btn-outline btn-sm" style="flex: 1; justify-content: center;">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                Ver detalle
+            </a>
+            <a href="{{ url_for('motorcycle_edit', motorcycle_id=moto.id) }}" class="btn btn-secondary btn-sm" style="flex: 1; justify-content: center;">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Editar
+            </a>
+        </footer>
+    </article>
+    {% endfor %}
+</div>
 {% else %}
 <div class="empty-state">
-    <p>No hay motocicletas registradas.</p>
-    <a href="{{ url_for('motorcycle_create') }}" class="btn btn-primary">Registrar la primera</a>
+    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+        <path d="M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41"></path>
+    </svg>
+    <h2 class="empty-state-title">No hay motocicletas registradas</h2>
+    <p class="empty-state-text">Comienza registrando tu primera motocicleta para llevar el control de sus mantenimientos.</p>
+    <a href="{{ url_for('motorcycle_create') }}" class="btn btn-primary btn-lg">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Registrar la primera
+    </a>
 </div>
 {% endif %}
 {% endblock %}
