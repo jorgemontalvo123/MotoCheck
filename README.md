@@ -1,19 +1,19 @@
-# MotoCheck API
+# MotoCheck
 
-API para registro y seguimiento de mantenimientos de motocicletas, desarrollada con FastAPI, SQLAlchemy 2.0 (async) y SQLite.
+Sistema integral para registro y seguimiento de mantenimientos de motocicletas. Ofrece una API REST y una interfaz web responsiva, desarrollada con FastAPI, SQLAlchemy 2.0 (async) y SQLite.
 
 ## Características
 
-- **CRUD de motocicletas**: Registrar, listar, consultar, actualizar y eliminar motocicletas
-- **CRUD de mantenimientos**: Registrar, listar, consultar, actualizar y eliminar mantenimientos
+- **Interfaz web adaptable**: Inicio, listado y detalle de motocicletas (`/motos`), historial y formularios de mantenimientos, navegación lateral colapsable y diseño mobile-first
+- **API REST completa**: CRUD de motocicletas y mantenimientos con validación de reglas de negocio
 - **Reglas de negocio**:
   - Regla 1: Kilometraje de nuevo mantenimiento ≥ último kilometraje registrado (se permite igual kilometraje para servicios del mismo día)
   - Regla 2: Fecha del mantenimiento ≤ fecha actual (no fechas futuras)
 - **Health Check**: Endpoint `GET /health` para monitoreo de disponibilidad
 - **Logging estructurado**: Logs en JSON con ID de solicitud, sin datos sensibles
 - **Configuración externalizada**: Variables de entorno mediante archivo `.env`
-- **Pruebas**: Unitarias para reglas de negocio + integración para flujos API
-- **CI/CD**: Pipeline GitHub Actions con linting, type checking, pruebas y build Docker
+- **Pruebas**: Unitarias para reglas de negocio + integración para flujos API y vistas web
+- **CI/CD**: Pipeline GitHub Actions con linting (ruff), type checking (mypy), pruebas y build Docker
 - **Docker**: Build multi-etapa para imagen de producción ligera
 
 ## Inicio rápido
@@ -44,11 +44,12 @@ cp .env.example .env
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-La API estará disponible en `http://localhost:8000`
+La aplicación estará disponible en `http://localhost:8000`
 
-Documentación de la API:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
+- **Interfaz web**: `http://localhost:8000/`
+- **Documentación API (Swagger UI)**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`
+- **Health Check**: `http://localhost:8000/health`
 
 ### Ejecutar pruebas
 
@@ -63,14 +64,19 @@ pytest tests/unit/ -v
 pytest tests/integration/ -v
 ```
 
-### Ejecutar con Docker
+### Ejecutar con Docker (persistencia de datos)
 
 ```bash
 # Construir imagen
-docker build -t motocheck .
+docker build -t motocheck:1.0 .
 
-# Ejecutar contenedor
-docker run -d --name motocheck -p 8000:8000 motocheck
+# Ejecutar con volumen para persistencia de SQLite
+docker run -d \
+  --name motocheck \
+  -p 8000:8000 \
+  -v ./data:/app/data \
+  -e DATABASE_URL="sqlite+aiosqlite:///./data/motocheck.db" \
+  motocheck:1.0
 
 # Verificar salud
 curl http://localhost:8000/health
@@ -81,6 +87,8 @@ docker logs motocheck
 # Detener y eliminar
 docker stop motocheck && docker rm motocheck
 ```
+
+El volumen `./data:/app/data` asegura que la base de datos SQLite (`motocheck.db`) persista entre reinicios del contenedor.
 
 ### Variables de entorno
 
@@ -122,45 +130,21 @@ docker stop motocheck && docker rm motocheck
 |--------|----------|-------------|
 | GET | `/health` | Verificación de disponibilidad |
 
-## Ejemplos de uso
+## Rutas de la interfaz web
 
-### Crear una motocicleta
-
-```bash
-curl -X POST http://localhost:8000/motorcycles \
-  -H "Content-Type: application/json" \
-  -d '{
-    "brand": "Honda",
-    "model": "CB500F",
-    "year": 2022,
-    "license_plate": "ABC-123",
-    "initial_km": 1000
-  }'
-```
-
-### Crear un mantenimiento
-
-```bash
-curl -X POST http://localhost:8000/maintenances \
-  -H "Content-Type: application/json" \
-  -d '{
-    "motorcycle_id": 1,
-    "service_type": "Oil change",
-    "date": "2024-01-15",
-    "km": 5000,
-    "description": "First service"
-  }'
-```
-
-### Listar mantenimientos de una motocicleta
-
-```bash
-curl http://localhost:8000/maintenances/motorcycle/1
-```
+| Ruta | Descripción |
+|------|-------------|
+| `/` | Inicio (dashboard con actividad reciente) |
+| `/motos` | Listado de motocicletas con tarjetas interactivas |
+| `/motos/nueva` | Formulario registrar motocicleta |
+| `/motos/{id}` | Detalle de motocicleta + historial de mantenimientos |
+| `/motos/{id}/editar` | Formulario editar motocicleta |
+| `/motos/{id}/mantenimientos/nuevo` | Formulario registrar mantenimiento |
+| `/mantenimientos/{id}/editar` | Formulario editar mantenimiento |
 
 ## Validación de reglas de negocio
 
-La API aplica dos reglas de negocio con mensajes de error claros:
+La API y la interfaz web aplican dos reglas de negocio con mensajes de error claros en español colombiano:
 
 1. **Regla de kilometraje**: El kilometraje del nuevo mantenimiento debe ser ≥ al último registrado para esa motocicleta
    - Error: `El kilometraje X es inferior al último registrado (Y) para esta motocicleta...`
@@ -174,7 +158,7 @@ La API aplica dos reglas de negocio con mensajes de error claros:
 ```
 MotoCheck/
 ├── app/
-│   ├── api/           # Routers FastAPI
+│   ├── api/           # Routers FastAPI (motorcycles, maintenances, web)
 │   ├── core/          # Excepciones, logging
 │   ├── models/        # Modelos SQLAlchemy
 │   ├── schemas/       # Esquemas Pydantic + validadores
@@ -184,7 +168,7 @@ MotoCheck/
 │   └── main.py        # App FastAPI, lifespan, routers
 ├── tests/
 │   ├── unit/          # Pruebas unitarias (reglas de negocio)
-│   ├── integration/   # Pruebas de integración (API + BD)
+│   ├── integration/   # Pruebas de integración (API + BD + vistas web)
 │   └── conftest.py    # Fixtures pytest
 ├── .github/workflows/ # Pipeline CI
 ├── Dockerfile         # Build multi-etapa Docker
@@ -192,8 +176,6 @@ MotoCheck/
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── .env.example
-├── AGENTS.md
-├── DECISIONS.md
 └── README.md
 ```
 
@@ -203,7 +185,6 @@ MotoCheck/
 - **Ramas**: `feat/...`, `fix/...`, `refactor/...`
 - **Pull Requests**: Obligatorios para cambios a main
 - **Code Review**: Auto-revisión documentada en proyecto individual
-- **Definition of Done**: Todos los criterios en AGENTS.md deben cumplirse
 
 ## Licencia
 
