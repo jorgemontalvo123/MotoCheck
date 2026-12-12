@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from jinja2 import Undefined
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db_session
@@ -15,6 +16,13 @@ from app.core.exceptions import MotoCheckError
 
 router = APIRouter(prefix="", tags=["web"])
 templates = Jinja2Templates(directory="app/templates")
+
+def format_number(value) -> str:
+    if value is None or isinstance(value, Undefined):
+        return ""
+    return f"{value:,}"
+
+templates.env.filters["format_number"] = format_number
 
 
 def get_flash_messages(request: Request):
