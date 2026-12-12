@@ -16,12 +16,24 @@ Sistema integral para registro y seguimiento de mantenimientos de motocicletas. 
 - **CI/CD**: Pipeline GitHub Actions con linting (ruff), type checking (mypy), pruebas y build Docker
 - **Docker**: Build multi-etapa para imagen de producción ligera
 
+## Necesidad que atiende MotoCheck
+
+Llevar el control de mantenimientos de motocicletas en hojas de cálculo o notas sueltas suele provocar registros inconsistentes, olvidos de revisiones clave o datos imposibles (como fechas futuras o kilometrajes menores al último servicio). MotoCheck centraliza el registro de motocicletas y su historial de mantenimientos tanto desde una API REST como desde una interfaz web, aplicando validaciones automáticas en el servidor para mantener un historial confiable y auditable.
+
+## Decisiones principales
+
+- **FastAPI + SQLAlchemy asíncrono (`aiosqlite`) y SQLite:** permite una API tipada con validación automática de esquemas, documentación interactiva y persistencia local ligera sin requerir un servidor de base de datos externo en el alcance actual.
+- **Reglas de negocio en la capa de servicios:** las validaciones de kilometraje ($\ge$ último registro, permitiendo igual kilometraje en servicios del mismo día) y fecha ($\le$ fecha actual) se centralizan en servicios para que tanto los endpoints de la API como las rutas web apliquen las mismas reglas.
+- **Interfaz web con Jinja2 y mensajes flash de un solo uso:** se entrega una interfaz ligera integrada con el mismo backend para gestionar motos y mantenimientos en el navegador sin añadir una capa frontend separada innecesaria.
+- **Persistencia de SQLite mediante volumen en Docker:** dado que los contenedores son efímeros, la base de datos se desacopla montando el directorio `./data` en `/app/data` y configurando `DATABASE_URL`, de modo que los registros sobreviven al reiniciar o recrear el contenedor.
+- **Flujo de trabajo con ramas, Pull Requests y CI:** los cambios se desarrollan en ramas de trabajo, se revisan mediante Pull Requests hacia `main` y se validan automáticamente con pruebas y comprobaciones en GitHub Actions antes de integrarse.
+
 ## Inicio rápido
 
 ### Prerrequisitos
 
 - Python 3.12+
-- Docker (opcional)
+- Docker 
 
 ### Desarrollo local
 
